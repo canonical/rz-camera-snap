@@ -1,5 +1,7 @@
 #!/usr/bin/env sh
 
+set -e
+
 MEDIACTL="${SNAP}/usr/bin/media-ctl"
 MEDIA_DEVICE=/dev/media0
 
@@ -20,7 +22,7 @@ find_entity() {
 }
 
 # Pipeline subdevices, discovered by name (same as before).
-names=$(cat /sys/class/video4linux/v4l-subdev*/name 2>/dev/null)
+names=$(cat /sys/class/video4linux/v4l-subdev*/name 2>/dev/null || true)
 csi2=$(printf '%s\n' "$names" | grep "csi2" | head -n 1)
 ip=$(printf '%s\n' "$names" | grep "cru-ip" | head -n 1)
 
@@ -106,6 +108,11 @@ else
 		done
 		exit 1
 	fi
+fi
+
+if ! ${MEDIACTL} -d ${MEDIA_DEVICE} -p >/dev/null 2>&1; then
+	echo "Cannot open ${MEDIA_DEVICE}, run with sudo" >&2
+	exit 1
 fi
 
 fmt="${mbus}/${resolution}"
