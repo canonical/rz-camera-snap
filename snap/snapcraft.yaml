@@ -5,8 +5,8 @@ description: |
   Provides needed binaries and configuration for CSI MIPI camera usage on
   RZ/G2L (ov5645) and RZ/G3E, RZ/V2H and RZ/V2N (ar0234).
 
-grade: devel
-confinement: devmode
+grade: stable
+confinement: strict
 adopt-info: dependencies
 
 platforms:
@@ -42,6 +42,11 @@ package-repositories:
     key-id: 1E72A68F43DA1C8E4BB7B59356451E45B00B4CB5
     url: http://ppa.launchpad.net/ubuntu-on-renesas/public-ppa/ubuntu
 
+plugs:
+  rz-codec-devices:
+    interface: custom-device
+    custom-device: rz-codec-device
+
 layout:
   /etc/omxr:
     bind: $SNAP/etc/omxr
@@ -74,7 +79,7 @@ parts:
       - v4l-utils:$CRAFT_ARCH_BUILD_FOR
     override-pull: |
       craftctl default
-      craftctl set version="1.1"+`date +%Y%m%d`
+      craftctl set version="2.0"+`date +%Y%m%d`
     override-build: |
       craftctl default
       cp "${CRAFT_PROJECT_DIR}/config-camera.sh" "${CRAFT_PART_INSTALL}/usr/bin"
@@ -99,6 +104,7 @@ apps:
       - home
       - media-control
       - opengl
+      - rz-codec-devices
       - wayland
   gst-discoverer:
     command-chain: [usr/bin/launch-omx.sh]
@@ -108,6 +114,7 @@ apps:
       - hardware-observe
       - home
       - media-control
+      - rz-codec-devices
   media-ctl:
     command: usr/bin/media-ctl
     plugs:
