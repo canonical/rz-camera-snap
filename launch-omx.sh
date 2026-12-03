@@ -18,9 +18,11 @@ export XDG_RUNTIME_DIR
 # Bridge Frame's Wayland socket into the snap's confined runtime dir.
 # snapd remaps XDG_RUNTIME_DIR to /run/user/<uid>/snap.<name>, but Ubuntu
 # Frame publishes its socket one level up at /run/user/<uid>/wayland-0.
-# Link it in so waylandsink can find it. Assumes Frame is already running.
+# Link it in so waylandsink can find it.
 # WAYLAND_DISPLAY is provided by the app environment in snapcraft.yaml.
-if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+# Skip when Frame is not running, so file-only pipelines stay quiet.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -S "$(dirname "$XDG_RUNTIME_DIR")/$WAYLAND_DISPLAY" ]; then
+	mkdir -p "$XDG_RUNTIME_DIR"
 	ln -sf "$(dirname "$XDG_RUNTIME_DIR")/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
 fi
 
