@@ -21,14 +21,21 @@ snapcraft pack
 
 ## Install
 
-The snap is strictly confined and runs on Ubuntu Core. It gets access to the
-codec devices through the `rz-codec-devices` custom-device slot of the
-`renesas-rz` gadget snap. On Ubuntu Core, run all snap commands with `sudo`
-and write output files under `/var/snap/rz-camera-controller/common/`, not `~/`.
+The snap is strictly confined and runs on both Ubuntu Core and Ubuntu Classic.
+It gets access to the codec devices through a `custom-device` slot:
+
+- Ubuntu Core: the `rz-codec-devices` slot of the `renesas-rz` gadget snap.
+  Run all snap commands with `sudo` and write output files under
+  `/var/snap/rz-camera-controller/common/`, not `~/`.
+- Ubuntu Classic: the snap's own `rz-codec-devices-slot` slot.
 
 ```bash
 sudo snap install rz-camera-controller --channel=candidate
+# Ubuntu Core
 sudo snap connect rz-camera-controller:rz-codec-devices renesas-rz:rz-codec-devices
+# Ubuntu Classic
+sudo snap connect rz-camera-controller:rz-codec-devices rz-camera-controller:rz-codec-devices-slot
+# Both
 sudo snap connect rz-camera-controller:camera
 sudo snap connect rz-camera-controller:hardware-observe
 sudo snap connect rz-camera-controller:media-control
