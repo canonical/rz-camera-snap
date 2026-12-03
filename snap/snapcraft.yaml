@@ -47,6 +47,16 @@ plugs:
     interface: custom-device
     custom-device: rz-codec-device
 
+slots:
+  rz-codec-devices-slot:
+    interface: custom-device
+    custom-device: rz-codec-device
+    devices:
+      - /dev/rgnmm
+      - /dev/rgnmmbuf
+      - /dev/uvcs
+      - /dev/vspm_if
+
 layout:
   /etc/omxr:
     bind: $SNAP/etc/omxr
@@ -79,7 +89,7 @@ parts:
       - v4l-utils:$CRAFT_ARCH_BUILD_FOR
     override-pull: |
       craftctl default
-      craftctl set version="2.0"+`date +%Y%m%d`
+      craftctl set version="2.1"+`date +%Y%m%d`
     override-build: |
       craftctl default
       cp "${CRAFT_PROJECT_DIR}/config-camera.sh" "${CRAFT_PART_INSTALL}/usr/bin"
