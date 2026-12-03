@@ -21,11 +21,28 @@ snapcraft pack
 
 ## Install
 
-The snap currently uses `devmode` confinement:
+The snap is strictly confined and runs on both Ubuntu Core and Ubuntu Classic.
+It gets access to the codec devices through a `custom-device` slot:
+
+- Ubuntu Core: the `rz-codec-devices` slot of the `renesas-rz` gadget snap.
+  Run all snap commands with `sudo` and write output files under
+  `/var/snap/rz-camera-controller/common/`, not `~/`.
+- Ubuntu Classic: the snap's own `rz-codec-devices-slot` slot.
 
 ```bash
-sudo snap install --devmode rz-camera-controller_*.snap
+sudo snap install rz-camera-controller --channel=candidate
+# Ubuntu Core
+sudo snap connect rz-camera-controller:rz-codec-devices renesas-rz:rz-codec-devices
+# Ubuntu Classic
+sudo snap connect rz-camera-controller:rz-codec-devices rz-camera-controller:rz-codec-devices-slot
+# Both
+sudo snap connect rz-camera-controller:camera
+sudo snap connect rz-camera-controller:hardware-observe
+sudo snap connect rz-camera-controller:media-control
+sudo snap connect rz-camera-controller:wayland ubuntu-frame:wayland
 ```
+
+The `wayland` connection is only needed to show video with Ubuntu Frame.
 
 ## Configure the camera pipeline
 

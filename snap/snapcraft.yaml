@@ -1,35 +1,61 @@
 name: rz-camera-controller
-base: core24
+base: core26
 summary: CSI MIPI camera controller for Renesas RZ platforms
 description: |
   Provides needed binaries and configuration for CSI MIPI camera usage on
   RZ/G2L (ov5645) and RZ/G3E, RZ/V2H and RZ/V2N (ar0234).
 
-grade: devel
-confinement: devmode
+grade: stable
+confinement: strict
 adopt-info: dependencies
 
 platforms:
   arm64:
-    build-on: [amd64, arm64]
+    build-on:
+      - amd64
+      - arm64
     build-for: [arm64]
 
 package-repositories:
   - type: apt
     architectures: [$CRAFT_ARCH_BUILD_FOR]
-    formats: [deb, deb-src]
-    components: [main, universe]
-    suites: [noble, noble-updates, noble-backports]
+    formats:
+      - deb
+      - deb-src
+    components:
+      - main
+      - universe
+    suites:
+      - resolute
+      - resolute-updates
+      - resolute-backports
     key-id: F6ECB3762474EDA9D21B7022871920D1991BC93C
     url: http://ports.ubuntu.com/ubuntu-ports
 
   - type: apt
     architectures: [$CRAFT_ARCH_BUILD_FOR]
-    formats: [deb, deb-src]
+    formats:
+      - deb
+      - deb-src
     components: [main]
-    suites: [noble]
+    suites: [resolute]
     key-id: 1E72A68F43DA1C8E4BB7B59356451E45B00B4CB5
     url: http://ppa.launchpad.net/ubuntu-on-renesas/public-ppa/ubuntu
+
+plugs:
+  rz-codec-devices:
+    interface: custom-device
+    custom-device: rz-codec-device
+
+slots:
+  rz-codec-devices-slot:
+    interface: custom-device
+    custom-device: rz-codec-device
+    devices:
+      - /dev/rgnmm
+      - /dev/rgnmmbuf
+      - /dev/uvcs
+      - /dev/vspm_if
 
 layout:
   /etc/omxr:
@@ -46,24 +72,24 @@ parts:
   dependencies:
     plugin: nil
     stage-packages:
-      - v4l-utils:$CRAFT_ARCH_BUILD_FOR
-      - gstreamer1.0-plugins-good:$CRAFT_ARCH_BUILD_FOR
-      - gstreamer1.0-plugins-bad:$CRAFT_ARCH_BUILD_FOR
-      - gstreamer1.0-plugins-ugly:$CRAFT_ARCH_BUILD_FOR
-      - gstreamer1.0-tools:$CRAFT_ARCH_BUILD_FOR
-      - gstreamer1.0-plugins-base-apps:$CRAFT_ARCH_BUILD_FOR
-      - libgstreamer1.0-0:$CRAFT_ARCH_BUILD_FOR
-      - libgstreamer-plugins-base1.0-0:$CRAFT_ARCH_BUILD_FOR
-      - libglib2.0-0t64:$CRAFT_ARCH_BUILD_FOR
       - gstreamer1.0-omx-rz:$CRAFT_ARCH_BUILD_FOR
       - gstreamer1.0-plugin-vspmfilter:$CRAFT_ARCH_BUILD_FOR
+      - gstreamer1.0-plugins-bad:$CRAFT_ARCH_BUILD_FOR
+      - gstreamer1.0-plugins-base-apps:$CRAFT_ARCH_BUILD_FOR
+      - gstreamer1.0-plugins-good:$CRAFT_ARCH_BUILD_FOR
+      - gstreamer1.0-plugins-ugly:$CRAFT_ARCH_BUILD_FOR
+      - gstreamer1.0-tools:$CRAFT_ARCH_BUILD_FOR
+      - libglib2.0-0t64:$CRAFT_ARCH_BUILD_FOR
+      - libgstreamer-plugins-base1.0-0:$CRAFT_ARCH_BUILD_FOR
+      - libgstreamer1.0-0:$CRAFT_ARCH_BUILD_FOR
       - libmmngr1:$CRAFT_ARCH_BUILD_FOR
       - libmmngrbuf1:$CRAFT_ARCH_BUILD_FOR
       - librzhwcodecs3:$CRAFT_ARCH_BUILD_FOR
       - libvspm1:$CRAFT_ARCH_BUILD_FOR
+      - v4l-utils:$CRAFT_ARCH_BUILD_FOR
     override-pull: |
       craftctl default
-      craftctl set version="1.1"+`date +%Y%m%d`
+      craftctl set version="2.1"+`date +%Y%m%d`
     override-build: |
       craftctl default
       cp "${CRAFT_PROJECT_DIR}/config-camera.sh" "${CRAFT_PART_INSTALL}/usr/bin"
@@ -72,22 +98,44 @@ parts:
 apps:
   config:
     command: usr/bin/config-camera.sh
-    plugs: [hardware-observe, camera, media-control, home]
+    plugs:
+      - camera
+      - hardware-observe
+      - home
+      - media-control
   gst-launch:
-    command-chain:
-      - usr/bin/launch-omx.sh
+    command-chain: [usr/bin/launch-omx.sh]
     command: usr/bin/gst-launch-1.0
     environment:
       WAYLAND_DISPLAY: wayland-0
-    plugs: [hardware-observe, camera, media-control, home, wayland, opengl]
+    plugs:
+      - camera
+      - hardware-observe
+      - home
+      - media-control
+      - opengl
+      - rz-codec-devices
+      - wayland
   gst-discoverer:
-    command-chain:
-      - usr/bin/launch-omx.sh
+    command-chain: [usr/bin/launch-omx.sh]
     command: usr/bin/gst-discoverer-1.0
-    plugs: [hardware-observe, camera, media-control, home]
+    plugs:
+      - camera
+      - hardware-observe
+      - home
+      - media-control
+      - rz-codec-devices
   media-ctl:
     command: usr/bin/media-ctl
-    plugs: [hardware-observe, camera, media-control, home]
+    plugs:
+      - camera
+      - hardware-observe
+      - home
+      - media-control
   v4l2-ctl:
     command: usr/bin/v4l2-ctl
-    plugs: [hardware-observe, camera, media-control, home]
+    plugs:
+      - camera
+      - hardware-observe
+      - home
+      - media-control
